@@ -1,57 +1,84 @@
 # WingaPoint — Appwrite setup
 
-Do these in order. Total time: about 15 minutes.
+Do these in order.
 
-## 1. Project and config
-1. Create a project in the Appwrite Console.
-2. Settings → copy the **API Endpoint** (it is regional on Cloud, e.g. `https://fra.cloud.appwrite.io/v1`) and the **Project ID**.
-3. Paste both into `js/config.js`. That is the only file you edit to connect the app.
+## 1. Config (done)
+`js/config.js` already has the endpoint and Project ID. Only change it if you move to another project.
 
 ## 2. Web platform
-Overview → Add platform → Web. Hostname = the domain where the site will be served (for example `wingapoint.appwrite.network` or your own domain). Without this, the browser blocks every request.
+Console → **Apps** → add a **Web** platform. Hostname = the domain where the site is served (e.g. `wingapoint.appwrite.network`). Without it the browser blocks every request.
 
 ## 3. Auth
-Auth → Settings: enable **Email/Password**. Leave "Session limit" at its default. Set a password minimum of 8.
+Console → **Auth → Settings**: make sure **Email/Password** is on.
 
-## 4. Database
-Create a database with ID `wingapoint`, then a collection with ID `profiles`.
+## 4. Create the database (one command)
+The script creates the database `wingapoint`, 21 tables, all columns and indexes, and the 8 categories.
 
-| Attribute | Type | Size | Required | Notes |
-|---|---|---|---|---|
-| name | string | 128 | yes | |
-| email | string | 255 | yes | |
-| roles | string, **array** | 32 | yes | e.g. `["buyer"]` |
-| status | string | 32 | yes | default `active` |
+1. Console → **Overview → API keys → Create API key**. Name: `setup`. Expiry: 1 day. Scopes: every scope under **Databases** (databases, tables, columns, indexes, rows; read and write).
+2. Open a terminal in the project's `scripts` folder and run (Windows PowerShell):
+```
+npm install
+$env:APPWRITE_API_KEY="PASTE_THE_KEY_HERE"
+node setup-schema.mjs
+```
+3. When it prints `Done`, **delete the API key** in the Console.
 
-Collection settings:
-- **Document security: ON**
-- **Collection-level permissions: none** (leave empty). Access is granted per document by the Function.
+You can run it again safely. Existing tables and columns are skipped.
 
-## 5. Function: on-user-create
-1. Functions → Create function → upload the `functions/on-user-create` folder (or connect it through Git).
-2. Runtime: Node.js (latest offered). Entrypoint: `src/main.js`.
-3. **Events:** `users.*.create`
-4. **Scopes:** `databases.read`, `databases.write`, `users.write`
-5. **Execute access:** leave empty (nobody can call it from the browser).
-6. Deploy.
+## 5. Storage (3 buckets, the Free plan maximum)
+Console → **Storage → Create bucket**, with exactly these IDs:
 
-This Function gives every new user the `buyer` role and a profile. It is the reason a user can't promote themselves to admin from the browser.
+| Bucket ID | Who can read | Notes |
+|---|---|---|
+| `selfies` | nobody by default; turn **File security ON** | max 5 MB, images only |
+| `documents` | nobody by default; turn **File security ON** | max 10 MB, images and PDF |
+| `images` | **Any** | product, shop, logo and banner pictures |
 
-## 6. Email (verification and password reset)
-Appwrite sends these automatically using its default sender, so it works immediately. For your own Gmail: Settings → SMTP, host `smtp.gmail.com`, port 587, your Gmail address, and a Google **app password** (not your normal password). Gmail is fine for testing; move to Resend or Mailgun before real traffic.
+No one gets create/update/delete permission on any bucket. Uploads go through a Function.
 
-## 7. Host the frontend
-Push this folder to GitHub, then Sites → Create site → connect the repo (framework Other/static, no build command, output directory `./`). Or upload the folder manually to Appwrite Sites or any static host. Pages must be served over **https**, because browsers block ES modules and camera/GPS on plain file or http URLs. Then add that hostname as the Web platform (step 2).
+## 6. Function: on-user-create
+1. Functions → Create function → connect the repo (or upload the folder). Root directory `functions/on-user-create`, entrypoint `src/main.js`, runtime Node.js (latest).
+2. **Events:** `users.*.create`
+3. **Scopes:** `databases.read`, `databases.write`, `tables.read`, `tables.write`, `rows.read`, `rows.write`, `users.write`
+4. **Execute access:** none.
+5. Deploy.
 
-## 8. Test
-1. Open `signup.html` on the hosted URL and create an account.
-2. You should land on the dashboard with a **buyer** chip. If the chip doesn't appear after about 6 seconds, the Function didn't run: check Functions → Executions.
-3. Check your inbox for the verification email.
+## 7. Email
+Appwrite sends verification and reset emails by default. For your Gmail: **Settings → SMTP**, host `smtp.gmail.com`, port 587, your Gmail address and a Google **app password**. Use Resend or Mailgun before real traffic.
 
-## Rules we're following
-- No API keys in frontend code, ever. Only the Project ID is public.
-- Anything involving roles, money, stock, or trust score runs in a Function, never in page JS.
-- Every collection uses document-level permissions.
+## 8. Host the site
+Sites → Create site → connect the GitHub repo, branch `main`, then:
 
-## Next up
-Schema for shops, products, categories, orders and cart; then shop, winga and driver registration with selfie and document uploads to Storage.
+| Setting | Value |
+|---|---|
+| Framework preset | **Other** (static) |
+| Root directory | `./` (the folder that contains `index.html` and `package.json`) |
+| Install command | leave empty |
+| Build command | `npm run build` (or leave empty) |
+| Output directory | `./` |
+
+`package.json` at the top level only exists so the build step has something to run. The site itself has no build.
+
+When the deploy finishes, copy the site's domain (for example `wingapoint.appwrite.network`) and add it as the Web platform (step 2). Until you do, every request from the live site is blocked.
+
+### If the build fails with `Could not read package.json`
+The repo root does not contain `package.json`. Either your files are one folder too deep (set Root directory to that folder) or the file was not pushed. Check the first page of the repo on GitHub.
+
+## 9. Make yourself superadmin
+Sign up on the site first. Then Console → **Auth → Users →** your user → **Labels** → add `superadmin`. Labels `admin` and `superadmin` let a user read the verification tables.
+
+## How the database is protected
+- **Nobody writes from the browser.** Every table has no create/update/delete permission. All writes go through Functions with an API key.
+- **Visibility is row permissions.** A shop or product becomes public only when a Function adds `read(any)` to its row (on approval). Until then only the owner and admins can see it.
+- **Sensitive data is in separate tables**, because Appwrite can't hide single columns: NIN, documents and verification status are in `shop_private`, `drivers`, `winga_profiles`; the delivery OTP is in `order_secrets` (buyer only, never the driver or shop).
+- Money is whole TZS (integer). IDs are strings. Files are Storage file IDs.
+
+## Free plan limits that shape the design
+1 database, 3 buckets, 5 functions, 3 platforms per project. Plan: `on-user-create` + `wp-api` (registration, products, cart, checkout, orders, admin actions) + one scheduled job. That leaves room to spare.
+
+## Old data
+The SQL dump holds real emails, NIN numbers and password hashes. It is **not** imported. Start clean with new test accounts.
+
+## Rules
+- No API keys in frontend code or in Git. Only the Project ID is public.
+- Money, stock, roles and trust score change only inside Functions.

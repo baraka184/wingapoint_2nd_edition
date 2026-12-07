@@ -1,4 +1,4 @@
-import { account, databases, ID } from "./appwrite.js";
+import { account, tablesDB, ID } from "./appwrite.js";
 import { CONFIG } from "./config.js";
 
 // Folder URL of the current page, used to build email links (verify, reset).
@@ -65,20 +65,30 @@ export const confirmPasswordReset = (userId, secret, password) =>
 export async function getProfile(userId, tries = 8) {
   for (let i = 0; i < tries; i++) {
     try {
-      return await databases.getDocument(
+      return await tablesDB.getRow(
         CONFIG.DATABASE_ID,
-        CONFIG.COLLECTIONS.profiles,
+        CONFIG.TABLES.profiles,
         userId
       );
     } catch (e) {
-      if (e.code !== 404) throw e;
-      await new Promise((r) => setTimeout(r, 800));
+      if (e.code === 404) {
+        // The Function may not have created the row yet. Wait and retry.
+        await new Promise((r) => setTimeout(r, 800));
+        continue;
+      }
+      // Any other error (permissions, network, missing table): don't crash the page.
+      console.warn("Could not load profile:", e.message);
+      return null;
     }
   }
   return null;
 }
 
 export function friendlyError(e) {
+  // A failed network request throws a plain TypeError, not an Appwrite error.
+  if (e instanceof TypeError) {
+    return "Can't reach the server. Check your connection and your Appwrite endpoint in config.js.";
+  }
   switch (e?.code) {
     case 401:
       return "Wrong email or password.";

@@ -8,7 +8,7 @@ export const CONFIG = {
   PROJECT_ID: "6b1719f8000288fa9fcf",
 
   DATABASE_ID: "wingapoint",
-  COLLECTIONS: {
+  TABLES: {
     profiles: "profiles",
   },
   BUCKETS: {

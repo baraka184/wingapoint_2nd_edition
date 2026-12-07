@@ -1,12 +1,12 @@
 import {
   Client,
   Account,
-  Databases,
+  TablesDB,
   Storage,
   Functions,
   ID,
   Query,
-} from "https://cdn.jsdelivr.net/npm/appwrite@18/+esm";
+} from "https://cdn.jsdelivr.net/npm/appwrite@29.3.1/+esm";
 import { CONFIG } from "./config.js";
 
 const client = new Client()
@@ -14,7 +14,7 @@ const client = new Client()
   .setProject(CONFIG.PROJECT_ID);
 
 export const account = new Account(client);
-export const databases = new Databases(client);
+export const tablesDB = new TablesDB(client);
 export const storage = new Storage(client);
 export const functions = new Functions(client);
 export { client, ID, Query };

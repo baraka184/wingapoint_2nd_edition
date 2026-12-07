@@ -4,6 +4,6 @@
   "type": "module",
   "main": "src/main.js",
   "dependencies": {
-    "node-appwrite": "latest"
+    "node-appwrite": "^24.0.0"
   }
 }

@@ -78,7 +78,7 @@
           await requestPasswordReset(email);
         } catch (err) {
           // Don't reveal whether the email exists; only surface rate limits and network errors.
-          if (err.code === 429 || err.code === 0) {
+          if (err.code === 429 || err instanceof TypeError) {
             show(msg, friendlyError(err), false);
             btn.disabled = false;
             return;
