@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up · WingaPoint</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <form class="card" id="form" novalidate>
+      <div class="brand">WingaPoint</div>
+      <h1>Create your account</h1>
+      <p class="sub">Everyone starts as a buyer. You can apply to become a shop owner, winga or driver later.</p>
+
+      <label for="name">Full name</label>
+      <input id="name" type="text" autocomplete="name" required>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="password">Password (min 8 characters)</label>
+      <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" type="password" autocomplete="new-password" required>
+
+      <div class="msg" id="msg"></div>
+      <button type="submit" id="submit">Create account</button>
+
+      <p class="foot">Already have an account? <a href="login.html">Log in</a></p>
+    </form>
+  </main>
+
+  <script type="module">
+    import { signUp, redirectIfLoggedIn, friendlyError } from "./js/auth.js";
+
+    await redirectIfLoggedIn();
+
+    const form = document.getElementById("form");
+    const msg = document.getElementById("msg");
+    const submit = document.getElementById("submit");
+
+    const fail = (text) => {
+      msg.textContent = text;
+      msg.className = "msg error show";
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.className = "msg";
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const password = form.password.value;
+
+      if (!name || !email) return fail("Fill in your name and email.");
+      if (password.length < 8) return fail("Password must be at least 8 characters.");
+      if (password !== form.confirm.value) return fail("Passwords don't match.");
+
+      submit.disabled = true;
+      submit.textContent = "Creating account…";
+      try {
+        await signUp({ name, email, password });
+        location.replace("dashboard.html");
+      } catch (err) {
+        fail(friendlyError(err));
+        submit.disabled = false;
+        submit.textContent = "Create account";
+      }
+    });
+  </script>
+</body>
+</html>

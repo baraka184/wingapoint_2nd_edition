@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · WingaPoint</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <form class="card" id="form" novalidate>
+      <div class="brand">WingaPoint</div>
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to your account.</p>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+
+      <div class="msg" id="msg"></div>
+      <button type="submit" id="submit">Log in</button>
+
+      <p class="foot"><a href="reset.html">Forgot password?</a></p>
+      <p class="foot">New here? <a href="signup.html">Create an account</a></p>
+    </form>
+  </main>
+
+  <script type="module">
+    import { logIn, redirectIfLoggedIn, friendlyError } from "./js/auth.js";
+
+    await redirectIfLoggedIn();
+
+    const form = document.getElementById("form");
+    const msg = document.getElementById("msg");
+    const submit = document.getElementById("submit");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.className = "msg";
+      const email = form.email.value.trim();
+      const password = form.password.value;
+      if (!email || !password) {
+        msg.textContent = "Enter your email and password.";
+        msg.className = "msg error show";
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "Logging in…";
+      try {
+        await logIn({ email, password });
+        location.replace("dashboard.html");
+      } catch (err) {
+        msg.textContent = friendlyError(err);
+        msg.className = "msg error show";
+        submit.disabled = false;
+        submit.textContent = "Log in";
+      }
+    });
+  </script>
+</body>
+</html>

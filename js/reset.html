@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reset password · WingaPoint</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <!-- Step 1: request the email -->
+    <form class="card" id="requestForm" novalidate style="display:none">
+      <div class="brand">WingaPoint</div>
+      <h1>Reset your password</h1>
+      <p class="sub">Enter your email and we'll send you a reset link.</p>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <div class="msg" id="msg1"></div>
+      <button type="submit" id="submit1">Send reset link</button>
+      <p class="foot"><a href="login.html">Back to log in</a></p>
+    </form>
+
+    <!-- Step 2: choose a new password (opened from the email link) -->
+    <form class="card" id="newForm" novalidate style="display:none">
+      <div class="brand">WingaPoint</div>
+      <h1>Choose a new password</h1>
+      <label for="password">New password (min 8 characters)</label>
+      <input id="password" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="confirm">Confirm password</label>
+      <input id="confirm" type="password" autocomplete="new-password" required>
+      <div class="msg" id="msg2"></div>
+      <button type="submit" id="submit2">Save password</button>
+    </form>
+  </main>
+
+  <script type="module">
+    import { requestPasswordReset, confirmPasswordReset, friendlyError } from "./js/auth.js";
+
+    const q = new URLSearchParams(location.search);
+    const userId = q.get("userId");
+    const secret = q.get("secret");
+
+    const show = (el, text, ok) => {
+      el.textContent = text;
+      el.className = "msg show " + (ok ? "ok" : "error");
+    };
+
+    if (userId && secret) {
+      const form = document.getElementById("newForm");
+      const msg = document.getElementById("msg2");
+      const btn = document.getElementById("submit2");
+      form.style.display = "block";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (form.password.value.length < 8) return show(msg, "Password must be at least 8 characters.", false);
+        if (form.password.value !== form.confirm.value) return show(msg, "Passwords don't match.", false);
+        btn.disabled = true;
+        try {
+          await confirmPasswordReset(userId, secret, form.password.value);
+          show(msg, "Password updated. Redirecting to log in…", true);
+          setTimeout(() => location.replace("login.html"), 1500);
+        } catch (err) {
+          show(msg, friendlyError(err), false);
+          btn.disabled = false;
+        }
+      });
+    } else {
+      const form = document.getElementById("requestForm");
+      const msg = document.getElementById("msg1");
+      const btn = document.getElementById("submit1");
+      form.style.display = "block";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = form.email.value.trim();
+        if (!email) return show(msg, "Enter your email.", false);
+        btn.disabled = true;
+        try {
+          await requestPasswordReset(email);
+        } catch (err) {
+          // Don't reveal whether the email exists; only surface rate limits and network errors.
+          if (err.code === 429 || err.code === 0) {
+            show(msg, friendlyError(err), false);
+            btn.disabled = false;
+            return;
+          }
+        }
+        show(msg, "If that email has an account, a reset link is on its way.", true);
+        btn.disabled = false;
+      });
+    }
+  </script>
+</body>
+</html>

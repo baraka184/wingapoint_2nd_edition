@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify email · WingaPoint</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="auth-wrap">
+    <div class="card">
+      <div class="brand">WingaPoint</div>
+      <h1 id="title">Verifying your email…</h1>
+      <p class="sub" id="text">One moment.</p>
+      <a class="btn" href="dashboard.html" id="go" style="display:none">Continue</a>
+    </div>
+  </main>
+
+  <script type="module">
+    import { confirmVerification, friendlyError } from "./js/auth.js";
+
+    const q = new URLSearchParams(location.search);
+    const userId = q.get("userId");
+    const secret = q.get("secret");
+    const title = document.getElementById("title");
+    const text = document.getElementById("text");
+    const go = document.getElementById("go");
+
+    if (!userId || !secret) {
+      title.textContent = "Invalid link";
+      text.textContent = "Open the link from your verification email.";
+    } else {
+      try {
+        await confirmVerification(userId, secret);
+        title.textContent = "Email verified";
+        text.textContent = "Your account is confirmed.";
+      } catch (e) {
+        title.textContent = "Couldn't verify";
+        text.textContent = friendlyError(e) + " The link may have expired. Log in and request a new one.";
+      }
+      go.style.display = "inline-block";
+    }
+  </script>
+</body>
+</html>

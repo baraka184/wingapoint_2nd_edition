@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · WingaPoint</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">WingaPoint</div>
+    <button class="btn-ghost" id="logout" type="button">Log out</button>
+  </header>
+
+  <main class="container">
+    <h1 id="hello">Loading…</h1>
+    <p class="sub" id="email"></p>
+    <div class="chips" id="roles"></div>
+
+    <div class="banner" id="verifyBanner">
+      Your email isn't verified yet. Check your inbox for the verification link.
+      <br><button type="button" id="resend">Resend email</button>
+      <span id="resendMsg"></span>
+    </div>
+
+    <div class="grid" id="tiles"></div>
+  </main>
+
+  <script type="module">
+    import {
+      requireUser, getProfile, logOut, resendVerification, friendlyError,
+    } from "./js/auth.js";
+
+    // Placeholder tiles per role. Each gets a real page as we build it.
+    const TILES = {
+      buyer: [
+        ["Marketplace", "Browse products and shops"],
+        ["My orders", "Track purchases and deliveries"],
+        ["Cart", "Items waiting for checkout"],
+      ],
+      winga: [
+        ["Commissions", "Your earnings and referrals"],
+        ["Sponsorships", "Shops you represent"],
+      ],
+      shop_owner: [
+        ["My shop", "Profile and verification"],
+        ["Products", "Manage your listings"],
+        ["Shop orders", "Fulfil and mark ready"],
+      ],
+      driver: [["Deliveries", "Available and active jobs"]],
+      admin: [["Verification queue", "Review shops, wingas, drivers"]],
+      superadmin: [["Platform settings", "Roles, commission, audit log"]],
+    };
+
+    const user = await requireUser();
+    if (user) {
+      document.getElementById("hello").textContent = `Hello, ${user.name || "there"}`;
+      document.getElementById("email").textContent = user.email;
+      document.getElementById("logout").addEventListener("click", logOut);
+
+      if (!user.emailVerification) {
+        document.getElementById("verifyBanner").classList.add("show");
+        document.getElementById("resend").addEventListener("click", async () => {
+          const out = document.getElementById("resendMsg");
+          try {
+            await resendVerification();
+            out.textContent = " Sent. Check your inbox.";
+          } catch (e) {
+            out.textContent = " " + friendlyError(e);
+          }
+        });
+      }
+
+      const profile = await getProfile(user.$id);
+      const roles = profile?.roles?.length ? profile.roles : ["buyer"];
+
+      const chips = document.getElementById("roles");
+      roles.forEach((r) => {
+        const el = document.createElement("span");
+        el.className = "chip";
+        el.textContent = r.replace("_", " ");
+        chips.appendChild(el);
+      });
+
+      const grid = document.getElementById("tiles");
+      roles.flatMap((r) => TILES[r] || []).forEach(([title, text]) => {
+        const el = document.createElement("div");
+        el.className = "tile soon";
+        const h = document.createElement("h3");
+        h.textContent = title;
+        const p = document.createElement("p");
+        p.textContent = text + " · coming next";
+        el.append(h, p);
+        grid.appendChild(el);
+      });
+    }
+  </script>
+</body>
+</html>
