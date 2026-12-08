@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WingaPoint | Edit Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./CSS/profile.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a href="dashboard.html" class="nav-logo">
+            <img src="IMAGES/logo.jpg" alt="WingaPoint" onerror="this.style.display='none'">
+            <span>WingaPoint</span>
+        </a>
+        <div class="nav-right">
+            <a href="dashboard.html" class="nav-link">
+                <i class="fa-solid fa-gauge"></i> <span class="nav-text">Dashboard</span>
+            </a>
+            <span id="roleBadge" class="status-badge" style="display: none;"></span>
+        </div>
+    </div>
+</nav>
+
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar" id="userInitials">--</div>
+            <h2 id="profileHeading">Your Profile</h2>
+            <p id="profileSubtext">Manage your account details and credentials</p>
+        </div>
+
+        <div id="applicationStatusBox" style="display: none; margin-bottom: 20px; padding: 15px; border-radius: 8px; background: #f0f9ff; border: 1px solid #bae6fd;">
+            <h3 style="font-size: 0.95rem; color: #0369a1; margin-bottom: 5px;"><i class="fa-solid fa-circle-info"></i> Partnership Application</h3>
+            <p id="appStatusMsg" style="font-size: 0.9rem; color: #075985; margin: 0;"></p>
+        </div>
+
+        <div id="formFeedback" class="feedback-msg" style="display: none;"></div>
+
+        <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="firstName"><i class="fa-solid fa-user"></i> First Name</label>
+                    <input type="text" id="firstName" required placeholder="Enter first name">
+                </div>
+                <div class="form-group">
+                    <label for="lastName"><i class="fa-solid fa-user"></i> Last Name</label>
+                    <input type="text" id="lastName" required placeholder="Enter last name">
+                </div>
+            </div>
+            
+            <small id="nameLockWarning" style="display: none; font-weight: 500; margin-top: -5px; margin-bottom: 15px;"></small>
+
+            <div class="form-group">
+                <label for="email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" disabled>
+                <small class="help-text">Email identifier cannot be changed.</small>
+            </div>
+
+            <hr class="form-divider">
+            <h3 class="form-section-title"><i class="fa-solid fa-key"></i> Change Password (Optional)</h3>
+
+            <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" placeholder="••••••••">
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" placeholder="Leave blank to keep current">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Leave blank to keep current">
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Profile Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="js/vendor/appwrite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/wp.js"></script>
+
+<script>
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchProfileData();
+    });
+
+    async function fetchProfileData() {
+        try {
+            const user = await WP.requireUser();
+            if (!user) return;
+            currentUser = user;
+
+            const parts = WP.nameParts(user);
+            document.getElementById('firstName').value = parts.first;
+            document.getElementById('lastName').value  = parts.last;
+            document.getElementById('email').value     = user.email || '';
+
+            let initials = 'WP';
+            if (parts.first && parts.last) {
+                initials = (parts.first[0] + parts.last[0]).toUpperCase();
+            } else if (parts.first) {
+                initials = parts.first.substring(0, 2).toUpperCase();
+            }
+            document.getElementById('userInitials').textContent = initials;
+
+            const roles = await WP.getRoles(user.$id);
+            applyChameleonTheme(roles);
+            checkProfileLockRestrictions();
+            checkApplicationStatus();
+        } catch (err) {
+            console.error('Error loading profile data:', err);
+        }
+    }
+
+    async function checkApplicationStatus() {
+        try {
+            const app = await WP.getApplicationStatus(currentUser.$id);
+            if (!app) return;
+            const statusBox = document.getElementById('applicationStatusBox');
+            const statusMsg = document.getElementById('appStatusMsg');
+            const role = app.requested_role.toUpperCase();
+
+            if (app.status === 'pending') {
+                statusBox.style.display = 'block';
+                statusMsg.innerHTML = `Your request to join as a <strong>${role}</strong> is currently being reviewed by our team.`;
+            } else if (app.status === 'rejected') {
+                statusBox.style.display = 'block';
+                statusBox.style.background = '#fef2f2';
+                statusBox.style.borderColor = '#fecaca';
+                statusMsg.style.color = '#991b1b';
+                statusMsg.innerHTML = `Your application for <strong>${role}</strong> was not approved. Please contact support.`;
+            }
+        } catch (err) {
+            console.error('Error checking application status:', err);
+        }
+    }
+
+    function applyChameleonTheme(roles) {
+        const badge = document.getElementById('roleBadge');
+        const heading = document.getElementById('profileHeading');
+        badge.style.display = 'inline-flex';
+        const roleArray = Array.isArray(roles) ? roles : [roles];
+
+        if (roleArray.includes('winga')) {
+            badge.innerHTML = '<i class="fa-solid fa-bolt"></i> WINGA PRO';
+            badge.className = 'status-badge status-winga';
+            heading.textContent = 'Winga Pro Account Settings';
+        } else if (roleArray.includes('shop_owner')) {
+            badge.innerHTML = '<i class="fa-solid fa-store"></i> SHOP OWNER';
+            badge.className = 'status-badge status-shop';
+            heading.textContent = 'Shop Owner Business Profile';
+        } else if (roleArray.includes('driver')) {
+            badge.innerHTML = '<i class="fa-solid fa-car"></i> WP DRIVER';
+            badge.className = 'status-badge status-driver';
+            heading.textContent = 'Driver Logistics Profile';
+        } else {
+            badge.innerHTML = '<i class="fa-solid fa-box"></i> BUYER';
+            badge.className = 'status-badge status-buyer';
+            heading.textContent = 'Personal Account Profile';
+        }
+    }
+
+    // names are locked while an order is in escrow or on its way
+    async function checkProfileLockRestrictions() {
+        const locked = await WP.hasPendingTransaction(currentUser.$id);
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput  = document.getElementById('lastName');
+        const warningText    = document.getElementById('nameLockWarning');
+
+        if (locked) {
+            firstNameInput.disabled = true;
+            lastNameInput.disabled = true;
+            warningText.style.display = 'block';
+            warningText.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> You cannot change your name right now because you have an order in escrow.';
+            warningText.style.color = '#b45309';
+        } else {
+            firstNameInput.disabled = false;
+            lastNameInput.disabled = false;
+            warningText.style.display = 'none';
+        }
+    }
+
+    async function handleProfileUpdate(e) {
+        e.preventDefault();
+        const feedback = document.getElementById('formFeedback');
+        feedback.style.display = 'none';
+
+        const firstName       = document.getElementById('firstName').value.trim();
+        const lastName        = document.getElementById('lastName').value.trim();
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword     = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!firstName || !lastName) {
+            showFeedback('First and last name are required.', 'error');
+            return;
+        }
+        if (newPassword && newPassword !== confirmPassword) {
+            showFeedback('New passwords do not match!', 'error');
+            return;
+        }
+        if (newPassword && !currentPassword) {
+            showFeedback('Please provide your current password to set a new one.', 'error');
+            return;
+        }
+        if (newPassword && newPassword.length < 8) {
+            showFeedback('New password must be at least 8 characters.', 'error');
+            return;
+        }
+
+        try {
+            const nameChanged = !document.getElementById('firstName').disabled;
+            await WP.updateProfile(currentUser, {
+                first_name: nameChanged ? firstName : WP.nameParts(currentUser).first,
+                last_name:  nameChanged ? lastName  : WP.nameParts(currentUser).last,
+                currentPassword, newPassword
+            });
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            showFeedback('Profile updated successfully!', 'success');
+            setTimeout(() => { fetchProfileData(); }, 1200);
+        } catch (err) {
+            console.error('Error submitting profile update:', err);
+            showFeedback(err.code === 401 ? 'Your current password is wrong.' : WP.friendlyError(err), 'error');
+        }
+    }
+
+    function showFeedback(msg, type) {
+        const feedback = document.getElementById('formFeedback');
+        feedback.textContent = msg;
+        feedback.style.display = 'block';
+        feedback.className = `feedback-msg ${type}`;
+        feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+
+</body>
+</html>

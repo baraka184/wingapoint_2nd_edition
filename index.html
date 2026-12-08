@@ -1,16 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WingaPoint</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WingaPoint</title>
+    <link rel="stylesheet" href="./CSS/login.css">
 </head>
 <body>
-  <main class="auth-wrap"><div class="brand">WingaPoint</div></main>
-  <script type="module">
-    import { getUser } from "./js/auth.js";
-    location.replace((await getUser()) ? "dashboard.html" : "login.html");
-  </script>
+    <div class="container"><div class="logo"><img src="IMAGES/logo.jpg" alt="logo"><h1>WingaPoint</h1><p>Loading…</p></div></div>
+<script src="js/vendor/appwrite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/wp.js"></script>
+<script>
+    WP.getUser().then(u => location.replace(u ? 'dashboard.html' : 'login.html'));
+</script>
 </body>
 </html>

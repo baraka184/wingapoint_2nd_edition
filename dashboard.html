@@ -1,99 +1,437 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard · WingaPoint</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WingaPoint | Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./CSS/dashboard.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">WingaPoint</div>
-    <button class="btn-ghost" id="logout" type="button">Log out</button>
-  </header>
 
-  <main class="container">
-    <h1 id="hello">Loading…</h1>
-    <p class="sub" id="email"></p>
-    <div class="chips" id="roles"></div>
+<nav class="navbar">
+    <div class="navbar-inner">
 
-    <div class="banner" id="verifyBanner">
-      Your email isn't verified yet. Check your inbox for the verification link.
-      <br><button type="button" id="resend">Resend email</button>
-      <span id="resendMsg"></span>
+        <a href="dashboard.html" class="nav-logo">
+            <img src="IMAGES/logo.jpg" alt="WingaPoint" onerror="this.style.display='none'">
+            <span>WingaPoint</span>
+        </a>
+
+        <div class="nav-search">
+            <input type="text" id="searchInput" placeholder="Search products or shops…">
+        </div>
+
+        <div class="nav-right">
+            <button class="nav-link active" id="btnMyOrders" onclick="showSection('deals', this)">
+                <i class="fa-solid fa-box"></i> My Orders
+            </button>
+            <button class="nav-link" onclick="showSection('escrow', this)">
+                <i class="fa-solid fa-lock"></i> Escrow Ledger
+            </button>
+           
+
+            <span id="roleBadge" class="status-badge" style="display: none; margin-left: 0.5rem;"></span>
+
+            <div class="apply-wrap" id="applyWrap">
+                <button class="apply-btn" onclick="toggleApplyDropdown()" id="applyBtn">
+                    Apply For <span class="apply-chevron" id="applyChevron"><i class="fa-solid fa-chevron-down"></i></span>
+                </button>
+                <div class="apply-dropdown" id="applyDropdown">
+                    <div class="apply-dropdown-header">What would you like to apply for?</div>
+                    <a href="#" data-soon="shop-registration" class="apply-item">
+                        <span class="apply-icon"><i class="fa-solid fa-store"></i></span>
+                        <div class="apply-item-text">
+                            <strong>Shop Registration</strong>
+                            <small>Register and open your own shop</small>
+                        </div>
+                    </a>
+                    <a href="#" data-soon="Winga-registration" class="apply-item">
+                        <span class="apply-icon"><i class="fa-solid fa-bolt"></i></span>
+                        <div class="apply-item-text">
+                            <strong>Winga Activities</strong>
+                            <small>Join community programs & events</small>
+                        </div>
+                    </a>
+                    <a href="#" data-soon="drivers-registration" class="apply-item">
+                        <span class="apply-icon"><i class="fa-solid fa-car"></i></span>
+                        <div class="apply-item-text">
+                            <strong>Driver</strong>
+                            <small>Become a delivery driver partner</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="user-profile-chip" id="profileChip" onclick="toggleProfileDropdown()">
+                <div class="user-avatar" id="navAvatar">--</div>
+                <span class="user-name-text" id="navUserName">Loading…</span>
+
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-header">
+                        <div class="dropdown-avatar" id="dropAvatar">--</div>
+                        <div class="dropdown-user-info">
+                            <strong id="dropFullName">Loading User…</strong>
+                            <span id="dropEmail">loading@wingapoint.com</span>
+                        </div>
+                    </div>
+                    <button class="dropdown-item" onclick="showSection('deals', this); closeDropdown()">
+                        <i class="fa-solid fa-box"></i> My Orders
+                    </button>
+                    <button class="dropdown-item" onclick="showSection('escrow', this); closeDropdown()">
+                        <i class="fa-solid fa-lock"></i> Escrow Ledger
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="editProfile()">
+                        <i class="fa-solid fa-pen"></i> Edit Profile
+                    </button>
+                    <button class="dropdown-item" onclick="openSettings()">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item danger" onclick="triggerLogout()">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
+</nav>
 
-    <div class="grid" id="tiles"></div>
-  </main>
 
-  <script type="module">
-    import {
-      requireUser, getProfile, logOut, resendVerification, friendlyError,
-    } from "./js/auth.js";
+<div class="category-bar-wrap">
+    <div class="category-bar-inner">
+        <div class="category-bar">
+            <button onclick="fetchSecureMarketItems(0)" class="cat-btn active"><i class="fa-solid fa-house"></i> All Products</button>
+            <button onclick="fetchSecureMarketItems(1)" class="cat-btn"><i class="fa-solid fa-shirt"></i> Clothing</button>
+            <button onclick="fetchSecureMarketItems(2)" class="cat-btn"><i class="fa-solid fa-laptop"></i> Electronics</button>
+            <button onclick="fetchSecureMarketItems(3)" class="cat-btn"><i class="fa-solid fa-wrench"></i> Spare Parts</button>
+            <button onclick="fetchSecureMarketItems(4)" class="cat-btn"><i class="fa-solid fa-mobile-screen"></i> Phones & Computers</button>
+            <button onclick="fetchSecureMarketItems(5)" class="cat-btn"><i class="fa-solid fa-chair"></i> Furniture</button>
+            <button onclick="fetchSecureMarketItems(6)" class="cat-btn"><i class="fa-solid fa-bowl-food"></i> Food & Groceries</button>
+            <button onclick="fetchSecureMarketItems(7)" class="cat-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Beauty & Health</button>
+            <button onclick="fetchSecureMarketItems(8)" class="cat-btn"><i class="fa-solid fa-car-side"></i> Vehicles</button>
+        </div>
+    </div>
+</div>
 
-    // Placeholder tiles per role. Each gets a real page as we build it.
-    const TILES = {
-      buyer: [
-        ["Marketplace", "Browse products and shops"],
-        ["My orders", "Track purchases and deliveries"],
-        ["Cart", "Items waiting for checkout"],
-      ],
-      winga: [
-        ["Commissions", "Your earnings and referrals"],
-        ["Sponsorships", "Shops you represent"],
-      ],
-      shop_owner: [
-        ["My shop", "Profile and verification"],
-        ["Products", "Manage your listings"],
-        ["Shop orders", "Fulfil and mark ready"],
-      ],
-      driver: [["Deliveries", "Available and active jobs"]],
-      admin: [["Verification queue", "Review shops, wingas, drivers"]],
-      superadmin: [["Platform settings", "Roles, commission, audit log"]],
-    };
 
-    const user = await requireUser();
-    if (user) {
-      document.getElementById("hello").textContent = `Hello, ${user.name || "there"}`;
-      document.getElementById("email").textContent = user.email;
-      document.getElementById("logout").addEventListener("click", logOut);
+<div id="section-deals" class="section active">
+    <h2 class="section-title" id="sectionDealsTitle">Available Deals for You</h2>
+    <div id="secureGrid" class="products-grid">
+        <p style="color:#94a3b8;font-size:0.9rem;">Assembling database feed…</p>
+    </div>
+</div>
 
-      if (!user.emailVerification) {
-        document.getElementById("verifyBanner").classList.add("show");
-        document.getElementById("resend").addEventListener("click", async () => {
-          const out = document.getElementById("resendMsg");
-          try {
-            await resendVerification();
-            out.textContent = " Sent. Check your inbox.";
-          } catch (e) {
-            out.textContent = " " + friendlyError(e);
-          }
+
+<div id="section-escrow" class="section">
+    <h2 class="section-title">Escrow Ledger</h2>
+    <div class="table-card">
+        <div class="table-card-head">
+            <h3>Recent Contracts</h3>
+        </div>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Contract ID</th>
+                        <th>Product</th>
+                        <th>Shop</th>
+                        <th>Amount</th>
+                        <th>Delivery</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="escrow-tbody">
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#94a3b8;padding:2.5rem 1rem;">
+                            No escrow contracts yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<footer class="site-footer">
+    © 2026 <span>WingaPoint</span>. All rights reserved. &nbsp;|&nbsp; The destination of all shopping.
+</footer>
+
+
+<script src="js/vendor/appwrite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/wp.js"></script>
+
+<script>
+    let currentUserRole = 'buyer';
+    let currentUser = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        checkSession();
+        initCategoryBar();
+        // partner registration pages are being moved to the new system
+        document.querySelectorAll('[data-soon]').forEach(a => {
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Registration is being moved to the new system. Coming in the next update.');
+            });
         });
-      }
+    });
 
-      const profile = await getProfile(user.$id);
-      const roles = profile?.roles?.length ? profile.roles : ["buyer"];
+    // STEP 1: read the logged-in user from Appwrite
+    async function checkSession() {
+        try {
+            const user = await WP.requireUser();
+            if (!user) return;                       // redirected to login
+            currentUser = user;
 
-      const chips = document.getElementById("roles");
-      roles.forEach((r) => {
-        const el = document.createElement("span");
-        el.className = "chip";
-        el.textContent = r.replace("_", " ");
-        chips.appendChild(el);
-      });
+            const parts = WP.nameParts(user);
+            const roles = await WP.getRoles(user.$id);
 
-      const grid = document.getElementById("tiles");
-      roles.flatMap((r) => TILES[r] || []).forEach(([title, text]) => {
-        const el = document.createElement("div");
-        el.className = "tile soon";
-        const h = document.createElement("h3");
-        h.textContent = title;
-        const p = document.createElement("p");
-        p.textContent = text + " · coming next";
-        el.append(h, p);
-        grid.appendChild(el);
-      });
+            const userObj = {
+                firstName : parts.first || 'User',
+                lastName  : parts.last,
+                email     : user.email || 'user@wingapoint.com',
+                role      : WP.primaryRole(roles)
+            };
+            currentUserRole = userObj.role;
+
+            renderUserProfile(userObj);
+            applyChameleonUI(userObj.role);
+            fetchSecureMarketItems(0);
+            loadEscrowLedger();
+        } catch (err) {
+            console.error('Session fetching sequence stopped:', err);
+            window.location.replace('login.html');
+        }
     }
-  </script>
+
+    // STEP 2: inject user strings into the layout and draw avatar initials
+    function renderUserProfile(user) {
+        const fullName = user.lastName ? `${user.firstName} ${user.lastName}`.trim() : user.firstName;
+
+        let initials = 'WP';
+        if (user.lastName && user.firstName) {
+            initials = (user.firstName[0] + user.lastName[0]).toUpperCase();
+        } else if (user.firstName && user.firstName.length > 1) {
+            initials = user.firstName.substring(0, 2).toUpperCase();
+        } else if (user.firstName) {
+            initials = user.firstName[0].toUpperCase();
+        }
+
+        const navAvatar = document.getElementById('navAvatar');
+        const navUserName = document.getElementById('navUserName');
+        if (navAvatar) navAvatar.textContent = initials;
+        if (navUserName) navUserName.textContent = fullName;
+
+        const dropAvatar = document.getElementById('dropAvatar');
+        const dropFullName = document.getElementById('dropFullName');
+        const dropEmail = document.getElementById('dropEmail');
+
+        if (dropAvatar) dropAvatar.textContent = initials;
+        if (dropFullName) dropFullName.textContent = fullName;
+        if (dropEmail) dropEmail.textContent = user.email;
+    }
+
+    // STEP 3: Chameleon UI morph engine
+    function applyChameleonUI(role) {
+        const applyWrap = document.getElementById('applyWrap');
+        const roleBadge = document.getElementById('roleBadge');
+        const sectionTitle = document.getElementById('sectionDealsTitle');
+        const btnMyOrders = document.getElementById('btnMyOrders');
+
+        roleBadge.style.display = 'inline-block';
+
+        if (role === 'winga') {
+            applyWrap.style.display = 'none';
+            roleBadge.innerHTML = '<i class="fa-solid fa-bolt"></i> WINGA PRO';
+            roleBadge.className = 'status-badge status-complete';
+            sectionTitle.innerHTML = '<i class="fa-solid fa-bolt"></i> Active Winga Campaigns & Deals';
+            if (btnMyOrders) btnMyOrders.innerHTML = '<i class="fa-solid fa-bolt"></i> Winga Dashboard';
+        } else if (role === 'shop_owner') {
+            applyWrap.style.display = 'none';
+            roleBadge.innerHTML = '<i class="fa-solid fa-store"></i> SHOP OWNER';
+            roleBadge.className = 'status-badge status-locked';
+            sectionTitle.innerHTML = '<i class="fa-solid fa-store"></i> Your Shop Inventory & Marketplace Live Feed';
+            if (btnMyOrders) btnMyOrders.innerHTML = '<i class="fa-solid fa-store"></i> My Products';
+        } else if (role === 'driver') {
+            applyWrap.style.display = 'none';
+            roleBadge.innerHTML = '<i class="fa-solid fa-car"></i> WP DRIVER';
+            roleBadge.className = 'status-badge status-dispute';
+            sectionTitle.innerHTML = '<i class="fa-solid fa-car"></i> Available Delivery Routes & Orders';
+            if (btnMyOrders) btnMyOrders.innerHTML = '<i class="fa-solid fa-car"></i> Delivery Tasks';
+        } else {
+            applyWrap.style.display = 'block';
+            roleBadge.innerHTML = '<i class="fa-solid fa-box"></i> BUYER';
+            roleBadge.className = 'status-badge';
+            roleBadge.style.backgroundColor = '#e2e8f0';
+            roleBadge.style.color = '#475569';
+            sectionTitle.innerHTML = '<i class="fa-solid fa-box"></i> Available Deals for You';
+            if (btnMyOrders) btnMyOrders.innerHTML = '<i class="fa-solid fa-box"></i> My Orders';
+        }
+    }
+
+    // STEP 4: draw live product items from the Appwrite "products" table
+    async function fetchSecureMarketItems(categoryId = 0) {
+        const grid = document.getElementById('secureGrid');
+        grid.innerHTML = `<p style="color:#94a3b8;font-size:0.9rem;">Loading products…</p>`;
+
+        try {
+            const products = await WP.listProducts(categoryId);
+            grid.innerHTML = '';
+
+            if (!products.length) {
+                grid.innerHTML = `<p style="color:#94a3b8;font-size:0.9rem;">No products found in this category.</p>`;
+                return;
+            }
+
+            products.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                const titleText = item.title || 'WingaPoint Item';
+                const shopText = item.shop_name || 'Official Shop';
+                const noImg = 'https://via.placeholder.com/300x200?text=No+Image';
+
+                const buttonContent = currentUserRole === 'shop_owner'
+                    ? '<i class="fa-solid fa-pen"></i> Edit Product'
+                    : '<i class="fa-solid fa-cart-shopping"></i> Secure Order';
+
+                card.innerHTML = `
+                    <img src="${WP.escapeHTML(item.image_url || noImg)}"
+                         alt="${WP.escapeHTML(titleText)}" class="product-img"
+                         onerror="this.src='${noImg}'">
+                    <div class="card-body">
+                        <div>
+                            <span class="shop-badge"><i class="fa-solid fa-store"></i> ${WP.escapeHTML(shopText)}</span>
+                            <h4 class="product-title">${WP.escapeHTML(titleText)}</h4>
+                            <span class="product-price">TSh ${Number(item.price).toLocaleString()}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="secure-order-btn" data-id="${WP.escapeHTML(item.id)}">
+                                ${buttonContent}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                card.querySelector('.secure-order-btn').addEventListener('click', () => placeOrder(item.id));
+                grid.appendChild(card);
+            });
+
+        } catch (err) {
+            console.error('Product fetch error:', err);
+            grid.innerHTML = `<p style="color:#dc2626;font-size:0.9rem;"><i class="fa-solid fa-circle-xmark"></i> Connection error.</p>`;
+        }
+    }
+
+    // STEP 5: "Escrow Ledger" tab = the buyer's own orders
+    async function loadEscrowLedger() {
+        const tbody = document.getElementById('escrow-tbody');
+        try {
+            const orders = await WP.listMyOrders(currentUser.$id);
+            if (!orders.length) return;                 // keeps the "No escrow contracts yet." row
+            tbody.innerHTML = '';
+            orders.forEach(o => {
+                const tr = document.createElement('tr');
+                const delivery = o.fulfillment === 'pickup' ? 'Pickup' : (o.vehicle || 'Delivery');
+                tr.innerHTML = `
+                    <td>#${WP.escapeHTML(o.id.slice(-6).toUpperCase())}</td>
+                    <td>${o.items} item(s)</td>
+                    <td>${WP.escapeHTML(o.shop_name)}</td>
+                    <td>TSh ${Number(o.total).toLocaleString()}</td>
+                    <td>${WP.escapeHTML(delivery)}</td>
+                    <td>${WP.escapeHTML(String(o.status).replace(/_/g, ' '))}</td>`;
+                tbody.appendChild(tr);
+            });
+        } catch (err) {
+            console.error('Escrow ledger error:', err);
+        }
+    }
+
+    function placeOrder(productId) {
+        if (currentUserRole === 'shop_owner') {
+            alert('Shop Owner Mode: product editing is coming in the next update.');
+        } else {
+            alert('Secure checkout is coming in the next update.');
+        }
+    }
+
+    async function triggerLogout() {
+        closeDropdown();
+        await WP.logout();
+    }
+
+    function toggleApplyDropdown() {
+        const dropdown = document.getElementById('applyDropdown');
+        const chevron  = document.getElementById('applyChevron');
+        const btn      = document.getElementById('applyBtn');
+        const isOpen   = dropdown.classList.contains('open');
+
+        closeDropdown();
+
+        if (isOpen) {
+            dropdown.classList.remove('open');
+            chevron.style.transform = 'rotate(0deg)';
+            btn.classList.remove('open');
+        } else {
+            dropdown.classList.add('open');
+            chevron.style.transform = 'rotate(180deg)';
+            btn.classList.add('open');
+        }
+    }
+
+    function closeApplyDropdown() {
+        document.getElementById('applyDropdown')?.classList.remove('open');
+        const chevron = document.getElementById('applyChevron');
+        if (chevron) chevron.style.transform = 'rotate(0deg)';
+        document.getElementById('applyBtn')?.classList.remove('open');
+    }
+
+    function toggleProfileDropdown() {
+        document.getElementById('profileDropdown').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+        const chip  = document.getElementById('profileChip');
+        const apply = document.getElementById('applyWrap');
+        if (chip  && !chip.contains(e.target))  closeDropdown();
+        if (apply && !apply.contains(e.target)) closeApplyDropdown();
+    });
+
+    function closeDropdown() {
+        document.getElementById('profileDropdown').classList.remove('open');
+    }
+
+    function showSection(name, triggerEl) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('section-' + name).classList.add('active');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        if (triggerEl) triggerEl.classList.add('active');
+    }
+
+    function initCategoryBar() {
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+    }
+
+    const editProfile = () => { window.location.href = 'profile.html'; };
+
+    function openSettings() { alert('Settings: coming soon!'); closeDropdown(); }
+</script>
+
+
+<style>
+    /* Paste all your original dashboard.css layout designs here intact */
+    .apply-chevron {
+        display: inline-block;
+        transition: transform 0.25s ease;
+    }
+</style>
+
 </body>
 </html>

@@ -1,0 +1,320 @@
+/* ==========================================================================
+   WINGAPOINT PROFILE STYLESHEET (LIGHT THEME - FULLY RESPONSIVE)
+   ========================================================================== */
+
+/* 1. GLOBAL RESET & BASE STYLES */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    background-color: #f1f5f9; /* Light grey matching dashboard background */
+    color: #1e293b;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2. NAVBAR SECTION (Responsive White Layout) */
+.navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0.85rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.navbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: #2563eb; /* WingaPoint Brand Blue */
+    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+.nav-logo img {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.nav-link {
+    color: #475569;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover {
+    color: #2563eb;
+}
+
+/* Hide navigation text on extremely small mobile screens to prevent overlap */
+@media (max-width: 400px) {
+    .nav-text {
+        display: none;
+    }
+}
+
+/* 3. PROFILE CONTAINER & RESPONSIVE WHITE CARD */
+.profile-container {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem; /* Padding surrounding the card */
+}
+
+.profile-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    width: 94%; /* Fixed responsive width for smartphones */
+    max-width: 600px; /* Maximum limit for desktop layouts */
+    padding: 2.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: padding 0.3s ease;
+}
+
+/* Dynamic adjustment for smartphones */
+@media (max-width: 576px) {
+    .profile-card {
+        padding: 1.5rem; /* Reduces inner padding on mobile to save screen estate */
+        width: 100%;
+    }
+}
+
+.profile-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.profile-avatar {
+    width: 75px;
+    height: 75px;
+    background-color: #2563eb; /* Dynamic corporate brand color */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 1rem auto;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.profile-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+}
+
+.profile-subtext {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* 4. FORM FIELDS & RESPONSIVE GRID CONFIGURATION */
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+/* Two-column layout by default for desktop monitors */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+/* 💡 CRITICAL MOBILE BREAKPOINT: Converts side-by-side inputs into a single vertical line */
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr; 
+        gap: 0; /* Clears grid space since it's stacked single file */
+    }
+}
+
+label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.4rem;
+}
+
+label i {
+    margin-right: 0.25rem;
+    color: #94a3b8;
+}
+
+input {
+    width: 100%;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    color: #0f172a;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus {
+    border-color: #2563eb;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+input:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+}
+
+.help-text {
+    color: #64748b; 
+    margin-top: 0.3rem; 
+    display: block;
+    font-size: 0.775rem;
+}
+
+.form-divider {
+    border: 0;
+    height: 1px;
+    background-color: #e2e8f0;
+    margin: 2rem 0;
+}
+
+.form-section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 5. BUTTONS & ACTIONS */
+.form-actions {
+    margin-top: 2rem;
+}
+
+.save-btn {
+    width: 100%;
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.save-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.save-btn:active {
+    transform: scale(0.99);
+}
+
+/* 6. CHAMELEON STATUS BADGES (Light Theme Layout) */
+.status-badge {
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* Buyer Badge Layout */
+.status-badge.status-buyer {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+/* Winga Pro Gold Badge */
+.status-badge.status-winga {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+}
+
+/* Shop Owner Green Badge */
+.status-badge.status-shop {
+    background-color: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+/* Driver Purple Badge */
+.status-badge.status-driver {
+    background-color: #f5f3ff;
+    color: #5b21b6;
+    border: 1px solid #ddd6fe;
+}
+
+/* 7. NOTIFICATION FEEDBACK CODES */
+.feedback-msg {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.feedback-msg.success {
+    background-color: #f0fdf4;
+    border: 1px solid #4ade80;
+    color: #166534;
+}
+
+.feedback-msg.error {
+    background-color: #fef2f2;
+    border: 1px solid #f87171;
+    color: #991b1b;
+}

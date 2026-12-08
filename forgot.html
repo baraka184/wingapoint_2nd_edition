@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forgot Password</title>
+    <link rel="stylesheet" href="./CSS/login.css">
+</head>
+<body>
+    <div class="container">
+
+        <div class="logo">
+            <img src="IMAGES/logo.jpg" alt="logo">
+            <h1>WingaPoint</h1>
+            <p>Enter your email and we will send you a reset link.</p>
+        </div>
+
+        <!-- Messages -->
+        <div class="error" id="errorMsg"></div>
+        <div class="success" id="successMsg" style="
+            background-color: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        "></div>
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="john@gmail.com" />
+        </div>
+
+        <button onclick="sendReset()">Send Reset Link</button>
+
+        <div class="signup-link">
+            Remembered your password? <a href="login.html">Login here</a>
+        </div>
+
+    </div>
+
+   
+    <script src="js/vendor/appwrite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/wp.js"></script>
+
+<script>
+    const sendReset = async () => {
+        const email = document.getElementById('email').value.trim();
+        if (!email) {
+            showError('Please enter your email address!');
+            return;
+        }
+        try {
+            await WP.sendReset(email);
+        } catch (err) {
+            // do not reveal whether the email has an account; only surface rate limits / network errors
+            if (err.code === 429 || err.code === 0) {
+                showError(WP.friendlyError(err));
+                return;
+            }
+        }
+        showSuccess('If that email has an account, a reset link is on its way. Check your inbox.');
+    };
+
+    const showError = (msg) => {
+        document.getElementById('errorMsg').textContent     = '❌ ' + msg;
+        document.getElementById('errorMsg').style.display   = 'block';
+        document.getElementById('successMsg').style.display = 'none';
+    };
+
+    const showSuccess = (msg) => {
+        document.getElementById('successMsg').textContent   = '✅ ' + msg;
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('errorMsg').style.display   = 'none';
+    };
+</script>
+
+</body>
+</html>

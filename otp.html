@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification</title>
+    <link rel="stylesheet" href="./CSS/otp.css">
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📧</div>
+        <h2>Check Your Email</h2>
+        <p>We sent a 6-digit verification code to your email address. Enter it below.</p>
+
+        <!-- Messages -->
+        <div class="error" id="errorMsg"></div>
+        <div class="success" id="successMsg"></div>
+
+        <!-- Timer -->
+        <div class="timer" id="timer">⏱️ Resend available in: 01:00</div>
+
+        <!-- OTP Inputs -->
+        <div class="otp-inputs">
+            <input type="text" maxlength="1" id="otp1" onkeyup="moveNext(this, 'otp2')" />
+            <input type="text" maxlength="1" id="otp2" onkeyup="moveNext(this, 'otp3')" />
+            <input type="text" maxlength="1" id="otp3" onkeyup="moveNext(this, 'otp4')" />
+            <input type="text" maxlength="1" id="otp4" onkeyup="moveNext(this, 'otp5')" />
+            <input type="text" maxlength="1" id="otp5" onkeyup="moveNext(this, 'otp6')" />
+            <input type="text" maxlength="1" id="otp6" />
+        </div>
+
+        <button onclick="verifyOTP()">✅ Verify OTP</button>
+
+        <div class="resend">
+            Didn't receive code?
+            <span onclick="resendOTP()">Resend OTP</span>
+        </div>
+    </div>
+
+   <script src="js/vendor/appwrite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/wp.js"></script>
+
+<script>
+    // auto move to next input
+    const moveNext = (current, nextId) => {
+        if (current.value.length === 1) document.getElementById(nextId).focus();
+    };
+
+    // pasting the whole code into the first box fills all six
+    document.getElementById('otp1').addEventListener('paste', (e) => {
+        const text = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+        if (!text) return;
+        e.preventDefault();
+        text.split('').forEach((ch, i) => { document.getElementById('otp' + (i + 1)).value = ch; });
+        document.getElementById('otp' + Math.min(text.length + 1, 6)).focus();
+    });
+
+    const getOTP = () =>
+        ['otp1','otp2','otp3','otp4','otp5','otp6']
+            .map(id => document.getElementById(id).value)
+            .join('');
+
+    // resend cooldown (stops accidental spamming of the email service)
+    let cooldown = 60;
+    const timerEl = document.getElementById('timer');
+    let countdown;
+    const startCooldown = () => {
+        cooldown = 60;
+        clearInterval(countdown);
+        countdown = setInterval(() => {
+            cooldown--;
+            const mins = Math.floor(cooldown / 60);
+            const secs = cooldown % 60;
+            timerEl.textContent = `⏱️ Resend available in: ${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+            if (cooldown <= 0) {
+                clearInterval(countdown);
+                timerEl.textContent = '✉️ You can request a new code now.';
+            }
+        }, 1000);
+    };
+    startCooldown();
+
+    if (!WP.getPending()) {
+        showError('Your signup session expired. Please sign up or log in again.');
+    }
+
+    const verifyOTP = async () => {
+        const otp = getOTP();
+        if (otp.length < 6) {
+            showError('Please enter all 6 digits!');
+            return;
+        }
+        try {
+            await WP.verifyOtp(otp);
+            clearInterval(countdown);
+            showSuccess('Email verified. Welcome to WingaPoint!');
+            setTimeout(() => { window.location.replace('dashboard.html'); }, 1200);
+        } catch (err) {
+            showError(err.code === 401 || err.code === 400
+                ? 'That code is wrong or has expired. Request a new one.'
+                : WP.friendlyError(err));
+        }
+    };
+
+    const resendOTP = async () => {
+        if (cooldown > 0) {
+            showError('Please wait ' + cooldown + ' seconds before requesting a new code.');
+            return;
+        }
+        try {
+            await WP.resendOtp();
+            showSuccess('A new code was sent to your email.');
+            startCooldown();
+        } catch (err) {
+            showError(WP.friendlyError(err));
+        }
+    };
+
+    const showError = (msg) => {
+        document.getElementById('errorMsg').textContent      = '❌ ' + msg;
+        document.getElementById('errorMsg').style.display   = 'block';
+        document.getElementById('successMsg').style.display = 'none';
+    };
+
+    const showSuccess = (msg) => {
+        document.getElementById('successMsg').textContent     = '✅ ' + msg;
+        document.getElementById('successMsg').style.display   = 'block';
+        document.getElementById('errorMsg').style.display     = 'none';
+    };
+</script>
+
+</body>
+</html>
